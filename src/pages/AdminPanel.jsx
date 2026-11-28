@@ -59,7 +59,7 @@ const AdminPanel = () => {
     useSocket({
         requestUpdate: onRequestChanged,
         locationUpdate: onRequestChanged,
-    });
+    }, { token }); // the login token: the server sends SOS updates only to staff
 
     // The rows shown in the table, for the chosen filter button
     const filtered = [];

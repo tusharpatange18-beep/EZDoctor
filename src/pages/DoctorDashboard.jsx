@@ -137,7 +137,7 @@ const DoctorDashboard = () => {
         });
       }
     },
-  });
+  }, { token }); // the login token: the server sends SOS updates only to staff
 
   // ── Accept request
   const handleAcceptRequest = async (id, patientName) => {

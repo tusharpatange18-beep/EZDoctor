@@ -33,9 +33,11 @@ const requestSchema = new mongoose.Schema({
         enum: ["pending", "accepted", "on_the_way", "arrived", "completed"],
         default: "pending"
     },
+    // The logged-in doctor who accepted the SOS. It is a User account (role 'doctor'),
+    // not an entry of the public Doctor list, so it must point at the User model.
     doctor: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Doctor'
+        ref: 'User'
     },
     doctorLocation: {
         lat: Number,

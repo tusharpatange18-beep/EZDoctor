@@ -79,3 +79,35 @@ test('an SOS can be accepted only once', async ({ request }) => {
     const done = await request.put(`${API}/request/${id}/status`, { headers: auth(doctorToken), data: { status: 'completed' } });
     expect(done.status()).toBe(200);
 });
+
+test('the doctor who accepted is still shown after a page refresh', async ({ request }) => {
+    const id = await newSOS(request, 'Doctor Link Test');
+    const accept = await request.put(`${API}/request/${id}`, { headers: auth(doctorToken), data: {} });
+    expect(accept.status(), await accept.text()).toBe(200);
+
+    // A refresh reloads the list from the server: the doctor's details must come with it
+    const list = await (await request.get(`${API}/requests`, { headers: auth(doctorToken) })).json();
+    let mine = null;
+    for (const item of list) {
+        if (item._id === id) {
+            mine = item;
+        }
+    }
+    expect(mine.doctor).toBeTruthy();
+    expect(mine.doctor.name).toBe(doctor.name);
+    expect(mine.doctor.password).toBeUndefined(); // never send password hashes
+
+    // Free the ambulance again for the other tests
+    await request.put(`${API}/request/${id}/status`, { headers: auth(doctorToken), data: { status: 'completed' } });
+});
+
+test('server errors use the same { message } shape as every other answer', async ({ request }) => {
+    // "not-an-id" is not a valid database id, so the database lookup fails (500)
+    const status = await request.put(`${API}/request/not-an-id/status`, { headers: auth(doctorToken), data: { status: 'completed' } });
+    expect(status.status()).toBe(500);
+    expect((await status.json()).message).toBeTruthy();
+
+    const location = await request.put(`${API}/request/not-an-id/location`, { headers: auth(doctorToken), data: MUMBAI });
+    expect(location.status()).toBe(500);
+    expect((await location.json()).message).toBeTruthy();
+});

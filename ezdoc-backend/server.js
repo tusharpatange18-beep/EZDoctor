@@ -6,6 +6,7 @@ const requestRoutes = require('./routes/requestRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
 const authRoutes = require('./routes/authRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
+const { joinRooms } = require('./utils/realtime');
 
 // 🔥 SOCKET IMPORTS
 const http = require("http");
@@ -49,6 +50,9 @@ global.io = io;
 // 🔥 SOCKET CONNECTION
 io.on("connection", (socket) => {
     console.log("⚡ Client connected:", socket.id);
+
+    // Staff join the 'staff' room, a patient joins the room of their own SOS
+    joinRooms(socket);
 
     socket.on("disconnect", () => {
         console.log("❌ Client disconnected:", socket.id);

@@ -1,6 +1,7 @@
 const Request = require('../models/Request');
 const Ambulance = require('../models/ambulance');
 const { findNearest } = require('../utils/distance');
+const { sendRequestUpdate } = require('../utils/realtime');
 
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
@@ -77,7 +78,7 @@ const createSOS = async (req, res) => {
         await request.save();
 
         // Push the new SOS to every open doctor/admin dashboard immediately (Socket.io)
-        global.io.emit('requestUpdate', request);
+        sendRequestUpdate('requestUpdate', request);
 
         res.status(201).json(request);
 
@@ -157,7 +158,7 @@ const acceptRequest = async (req, res) => {
         request.ambulanceLocation = ambulance.location;
         await request.save();
 
-        global.io.emit('requestUpdate', request);
+        sendRequestUpdate('requestUpdate', request);
         res.json(request);
 
     } catch (error) {
@@ -220,8 +221,8 @@ async function saveLocation(req, res, field) {
 
         await request.save();
 
-        // 🔥 Emit both location + new status
-        global.io.emit("locationUpdate", request);
+        // 🔥 Send the new location + status to staff and to this patient
+        sendRequestUpdate("locationUpdate", request);
 
         res.json(request);
     } catch (error) {
@@ -268,8 +269,8 @@ const updateStatus = async (req, res) => {
             await Ambulance.findByIdAndUpdate(request.ambulance, { status: "available" });
         }
 
-        // 🔥 Broadcast status change
-        global.io.emit("requestUpdate", request);
+        // 🔥 Send the status change to staff and to this patient
+        sendRequestUpdate("requestUpdate", request);
 
         res.json(request);
     } catch (error) {

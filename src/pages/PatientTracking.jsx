@@ -100,7 +100,8 @@ const PatientTracking = () => {
             });
     }, [requestId]);
 
-    // Live socket updates: the server broadcasts every request; keep only ours
+    // Live socket updates: the server sends only our own request (we give it our id),
+    // but we still check the id to be safe
     function onRequestChanged(updated) {
         const myRequestId = sessionStorage.getItem('requestId');
         if (updated._id === myRequestId) {
@@ -110,7 +111,7 @@ const PatientTracking = () => {
     useSocket({
         locationUpdate: onRequestChanged, // the ambulance moved
         requestUpdate: onRequestChanged,  // the status changed
-    });
+    }, { requestId });
 
     // ── Loading screen
     if (loading) {

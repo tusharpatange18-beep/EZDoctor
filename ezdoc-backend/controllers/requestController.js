@@ -82,7 +82,7 @@ const createSOS = async (req, res) => {
         res.status(201).json(request);
 
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ message: error.message });
     }
 };
 
@@ -161,7 +161,7 @@ const acceptRequest = async (req, res) => {
         res.json(request);
 
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ message: error.message });
     }
 };
 
@@ -175,7 +175,7 @@ const getRequests = async (req, res) => {
         const requests = await Request.find().populate('doctor', 'name email');
         res.json(requests);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ message: error.message });
     }
 };
 
@@ -192,7 +192,7 @@ const getRequestById = async (req, res) => {
 
         res.json(request);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ message: error.message });
     }
 };
 
@@ -225,7 +225,7 @@ async function saveLocation(req, res, field) {
 
         res.json(request);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ message: error.message });
     }
 }
 
@@ -273,7 +273,7 @@ const updateStatus = async (req, res) => {
 
         res.json(request);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ message: error.message });
     }
 };
 

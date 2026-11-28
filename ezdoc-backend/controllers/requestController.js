@@ -82,7 +82,7 @@ const createSOS = async (req, res) => {
         res.status(201).json(request);
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ error: error.message });
     }
 };
 
@@ -161,20 +161,21 @@ const acceptRequest = async (req, res) => {
         res.json(request);
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ error: error.message });
     }
 };
 
 
 // ─────────────────────────────────────────────
-// 📋 Get all Requests (with the doctor's details filled in)
+// 📋 Get all Requests (with the accepting doctor's name filled in)
 // ─────────────────────────────────────────────
 const getRequests = async (req, res) => {
     try {
-        const requests = await Request.find().populate('doctor');
+        // Fill in only the doctor's name and email (never the password hash)
+        const requests = await Request.find().populate('doctor', 'name email');
         res.json(requests);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ error: error.message });
     }
 };
 
@@ -191,7 +192,7 @@ const getRequestById = async (req, res) => {
 
         res.json(request);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ error: error.message });
     }
 };
 

@@ -1,5 +1,10 @@
-const express = require('express');
+// Load the settings from .env FIRST. Some files read them as soon as they are
+// required (e.g. the Gemini key in requestController), so this must come before
+// any require of our own code - otherwise those settings are still empty.
 const dotenv = require('dotenv');
+dotenv.config();
+
+const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const requestRoutes = require('./routes/requestRoutes');
@@ -11,8 +16,6 @@ const { joinRooms } = require('./utils/realtime');
 // 🔥 SOCKET IMPORTS
 const http = require("http");
 const { Server } = require("socket.io");
-
-dotenv.config();
 
 const app = express();
 
